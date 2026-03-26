@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — RoadLens{% endblock %}
+{% block content %}
+<div class="card auth-card">
+    <h3>✨ Регистрация</h3>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="form-group">
+            <label for="username">Имя пользователя</label>
+            <input type="text" id="username" name="username" class="form-control" placeholder="Придумайте логин" required minlength="3" maxlength="30" autocomplete="username">
+            <small style="color:var(--muted);font-size:0.8rem;display:block;margin-top:0.25rem">
+                Мин. 3 символа
+            </small>
+        </div>
+        <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Минимум 4 символа" required minlength="4" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-block mt-2">✨ Создать аккаунт</button>
+    </form>
+    <p class="text-center mt-2" style="color:var(--muted);font-size:0.95rem">
+        Уже есть аккаунт? <a href="/login" style="color:var(--blue)">🔐 Войти</a>
+    </p>
+</div>
+{% endblock %}

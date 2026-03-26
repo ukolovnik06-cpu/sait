@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Вход — RoadLens{% endblock %}
+{% block content %}
+<div class="card auth-card">
+    <h3>🔐 Вход</h3>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="form-group">
+            <label for="username">Имя пользователя</label>
+            <input type="text" id="username" name="username" class="form-control" placeholder="Ваш логин" value="{{ username or '' }}" required autocomplete="username">
+        </div>
+        <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:0.5rem;margin:1rem 0">
+            <input type="checkbox" id="remember" name="remember" value="on" style="width:18px;height:18px;accent-color:var(--blue)">
+            <label for="remember" style="margin:0;color:var(--muted);font-weight:400;font-size:0.9rem">
+                Запомнить меня
+            </label>
+        </div>
+        <button type="submit" class="btn btn-block">🚀 Войти</button>
+    </form>
+    <p class="text-center mt-2" style="color:var(--muted);font-size:0.95rem">
+        Нет аккаунта? <a href="/register" style="color:var(--blue)">✨ Зарегистрироваться</a>
+    </p>
+</div>
+{% endblock %}

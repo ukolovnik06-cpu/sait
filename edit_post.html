@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Редактировать пост — RoadLens{% endblock %}
+{% block content %}
+<div class="card" style="max-width:700px;margin:2rem auto">
+    <h3 style="margin-bottom:1.5rem;text-align:center">✏️ Редактировать пост</h3>
+    
+    <form action="/post/{{ post.id }}/edit" method="post" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="title">Заголовок</label>
+            <input type="text" id="title" name="title" class="form-control" 
+                   value="{{ post.title }}" required maxlength="100">
+        </div>
+        
+        <div class="form-group">
+            <label for="content">Описание</label>
+            <textarea id="content" name="content" class="form-control" 
+                      required maxlength="1000">{{ post.content }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Категория транспорта</label>
+            <select id="category" name="category" class="form-control" required>
+                {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if post.category == cat.slug %}selected{% endif %}>
+                    {{ cat.icon }} {{ cat.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        {% if post.image %}
+        <div class="form-group">
+            <label>Текущее фото</label>
+            <div class="post-image" style="max-height:300px">
+                <img src="{{ post.image }}" alt="{{ post.title }}" style="max-height:300px">
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="file">Заменить фото (необязательно)</label>
+            <input type="file" id="file" name="file" class="form-control" accept="image/*">
+            <small style="color:var(--muted);display:block;margin-top:0.25rem">
+                Оставьте пустым, чтобы сохранить текущее фото
+            </small>
+        </div>
+        
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            <button type="submit" class="btn" style="flex:1">💾 Сохранить изменения</button>
+            <a href="/" class="btn btn-outline" style="flex:1;text-align:center">↩️ Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

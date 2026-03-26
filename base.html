@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RoadLens 🚌{% endblock %}</title>
+    <style>
+        :root{
+            --blue:#3b82f6;--blue-dark:#1d4ed8;
+            --red:#ef4444;--red-dark:#b91c1c;
+            --green:#22c55e;--yellow:#f59e0b;--purple:#a855f7;
+            --bg:#0f172a;--card:#1e293b;--card-alt:#334155;
+            --text:#f1f5f9;--muted:#94a3b8;
+            --border:rgba(255,255,255,0.12);
+            --radius:12px;--shadow:0 10px 40px -15px rgba(0,0,0,0.5)
+        }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{scroll-behavior:smooth}
+        body{
+            font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+            background:linear-gradient(135deg,var(--bg),#1a1f35,var(--bg));
+            color:var(--text);min-height:100vh;line-height:1.6;font-size:16px
+        }
+        .navbar{
+            background:rgba(15,23,42,0.98);backdrop-filter:blur(10px);
+            border-bottom:1px solid var(--border);padding:0.875rem 0;
+            position:sticky;top:0;z-index:1000
+        }
+        .navbar-inner{
+            max-width:1200px;margin:0 auto;padding:0 1rem;
+            display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap
+        }
+        .navbar-brand{
+            font-size:clamp(1.2rem,4vw,1.5rem);font-weight:700;
+            background:linear-gradient(135deg,var(--blue),var(--red));
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+            text-decoration:none
+        }
+        .nav{display:flex;gap:0.5rem;list-style:none;flex-wrap:wrap;align-items:center}
+        .nav a{
+            color:var(--muted);text-decoration:none;padding:0.5rem 1rem;
+            border-radius:8px;transition:all 0.3s;font-weight:500;font-size:0.95rem
+        }
+        .nav a:hover,.nav a.active{background:rgba(59,130,246,0.2);color:var(--text)}
+        .container{width:100%;max-width:1200px;margin:0 auto;padding:0 1rem}
+        .hero{text-align:center;padding:clamp(2rem,6vw,3rem) 1rem 2rem}
+        .hero h1{
+            font-size:clamp(1.5rem,5vw,2.2rem);font-weight:800;margin-bottom:0.75rem;
+            background:linear-gradient(135deg,var(--blue),var(--text),var(--red));
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2
+        }
+        .hero p{color:var(--muted);font-size:clamp(0.9rem,2.5vw,1.1rem);max-width:600px;margin:0 auto 1.5rem}
+        .card{
+            background:var(--card);border-radius:var(--radius);padding:clamp(1rem,3vw,1.5rem);
+            margin-bottom:clamp(1rem,3vw,1.5rem);border:1px solid var(--border);box-shadow:var(--shadow)
+        }
+        .form-group{margin-bottom:1rem}
+        .form-group label{display:block;margin-bottom:0.4rem;font-weight:500;color:var(--muted);font-size:0.95rem}
+        .form-control{
+            width:100%;padding:0.75rem 1rem;background:rgba(30,41,59,0.95);
+            border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:1rem
+        }
+        .form-control:focus{outline:none;border-color:var(--blue)}
+        textarea.form-control{min-height:100px;resize:vertical}
+        .btn{
+            background:linear-gradient(135deg,var(--blue),var(--red));color:#fff;border:none;
+            padding:0.75rem 1.5rem;border-radius:8px;font-weight:600;cursor:pointer;
+            transition:all 0.3s;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-size:0.95rem
+        }
+        .btn:hover{transform:translateY(-2px);box-shadow:0 12px 35px -12px rgba(239,68,68,0.45)}
+        .btn-block{width:100%;justify-content:center}
+
+        /* 🔥 СЕКЦИИ КАТЕГОРИЙ */
+        .category-section { margin: 2rem 0; }
+        .category-section h2 {
+            position: sticky; top: 70px; background: var(--bg);
+            padding: 0.5rem 1rem; margin: 2rem 0 1rem; border-radius: 8px;
+            z-index: 10; display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        /* 🔥 КАТЕГОРИИ - ФИЛЬТРЫ */
+        .category-filters {
+            display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;
+            margin: 1rem 0; padding: 1rem; background: var(--card);
+            border-radius: var(--radius); border: 1px solid var(--border)
+        }
+        .category-chip {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.4rem 0.9rem; border-radius: 50px;
+            background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+            color: var(--muted); text-decoration: none; font-size: 0.9rem;
+            font-weight: 500; transition: all 0.2s; cursor: pointer
+        }
+        .category-chip:hover, .category-chip.active {
+            background: var(--blue); border-color: var(--blue); color: #fff;
+            transform: translateY(-1px)
+        }
+        .category-chip[data-cat="поезда"] { --cat-color: var(--blue) }
+        .category-chip[data-cat="метро"] { --cat-color: var(--red) }
+        .category-chip[data-cat="автобусы"] { --cat-color: var(--green) }
+        .category-chip[data-cat="троллейбусы"] { --cat-color: var(--yellow) }
+        .category-chip[data-cat="трамваи"] { --cat-color: var(--purple) }
+        .category-chip:hover, .category-chip.active {
+            background: var(--cat-color); border-color: var(--cat-color); color: #fff
+        }
+
+        /* 🔥 БАДЖ КАТЕГОРИИ */
+        .category-badge {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            padding: 0.25rem 0.6rem; border-radius: 50px;
+            font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem
+        }
+
+        /* 🔥 ФОТО */
+        .post-image {
+            width: 100%; margin-bottom: 1rem; border-radius: 8px;
+            overflow: hidden; background: var(--card); position: relative
+        }
+        .post-image img {
+            width: 100%; height: auto; display: block;
+            max-height: clamp(200px, 45vw, 500px); object-fit: contain
+        }
+        .post-image-placeholder {
+            padding: 2rem; text-align: center; font-size: 3rem; color: var(--muted)
+        }
+
+        .post-title {
+            font-size: clamp(1.1rem, 3.5vw, 1.3rem); font-weight: 700;
+            margin-bottom: 0.5rem; color: var(--text)
+        }
+        .post-content {
+            color: var(--muted); font-size: 1rem; margin-bottom: 1rem; line-height: 1.5
+        }
+        .meta {
+            display: flex; justify-content: space-between; align-items: center;
+            color: var(--muted); font-size: 0.9rem; padding-top: 0.75rem;
+            border-top: 1px solid var(--border); flex-wrap: wrap; gap: 0.5rem
+        }
+
+        /* 🔥 КОММЕНТАРИИ */
+        .comments-section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border) }
+        .comments-title { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem }
+        .comment-list { display: flex; flex-direction: column; gap: 0.75rem }
+        .comment-item { background: var(--card-alt); border-radius: 8px; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.4rem }
+        .comment-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem }
+        .comment-author { font-weight: 600; color: var(--blue); font-size: 0.9rem }
+        .comment-date { color: var(--muted); font-size: 0.8rem }
+        .comment-content { color: var(--text); font-size: 0.95rem; line-height: 1.4; word-wrap: break-word }
+        .comment-delete { color: var(--red); background: none; border: none; cursor: pointer; font-size: 0.8rem; padding: 0.2rem 0.4rem; border-radius: 4px; transition: background 0.2s }
+        .comment-delete:hover { background: rgba(239, 68, 68, 0.2) }
+        .comment-form { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap }
+        .comment-form .form-control { flex: 1; min-width: 200px }
+        .comment-form .btn { padding: 0.6rem 1.2rem; white-space: nowrap }
+
+        /* 🔥 КНОПКИ РЕДАКТИРОВАНИЯ ПОСТА */
+        .btn-sm {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--blue);
+            color: var(--blue);
+        }
+        .btn-outline:hover {
+            background: var(--blue);
+            color: #fff;
+        }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .btn-danger:hover {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .alert { padding: 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 500 }
+        .alert-error { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-left: 4px solid var(--red) }
+        .alert-success { background: rgba(34, 197, 94, 0.15); color: #86efac; border-left: 4px solid #22c55e }
+
+        .auth-card { max-width: 450px; margin: 2rem auto }
+        .auth-card h3 { text-align: center; margin-bottom: 1.25rem; color: var(--text); font-size: 1.4rem }
+
+        .profile-card { max-width: 520px; margin: 2rem auto }
+        .profile-header { display: flex; align-items: center; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem }
+        .avatar { width: 65px; height: 65px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--red)); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; color: #fff }
+        .profile-username { font-size: 1.25rem; font-weight: 700; color: var(--text) }
+        .profile-email { color: var(--muted); font-size: 0.9rem }
+
+        .footer { text-align: center; padding: 2rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 3rem }
+        .text-center { text-align: center }
+        .text-gradient { background: linear-gradient(135deg, var(--blue), var(--red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent }
+        .mt-2 { margin-top: 0.5rem }
+        .mb-2 { margin-bottom: 0.5rem }
+
+        @media(max-width:480px) {
+            .navbar-inner { padding: 0 0.75rem }
+            .nav { gap: 0.25rem }
+            .nav a { padding: 0.4rem 0.6rem; font-size: 0.85rem }
+            .card { padding: 1rem }
+            .meta { flex-direction: column; align-items: flex-start }
+            .comment-form { flex-direction: column }
+            .comment-form .form-control { min-width: 100% }
+            .post-image img { max-height: 300px }
+            .category-filters { flex-direction: column; align-items: center }
+            .category-chip { width: 100%; justify-content: center }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a class="navbar-brand" href="/">🚌 RoadLens</a>
+            <ul class="nav">
+                <li><a href="/" class="{% if request.url.path == '/' %}active{% endif %}">🏠 Главная</a></li>
+                {% if user %}
+                    <li><a href="/posts" class="{% if request.url.path == '/posts' %}active{% endif %}">📋 Мои посты</a></li>
+                    <li><a href="/profile" class="{% if request.url.path == '/profile' %}active{% endif %}">👤 Профиль</a></li>
+                    <li><a href="/logout" style="color:var(--red)">🚪 Выйти</a></li>
+                {% else %}
+                    <li><a href="/login" class="{% if request.url.path == '/login' %}active{% endif %}">🔐 Вход</a></li>
+                    <li><a href="/register" class="{% if request.url.path == '/register' %}active{% endif %}">✨ Регистрация</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+    <main class="container">{% block content %}{% endblock %}</main>
+    <footer class="footer">
+        <p>🚌 RoadLens &copy; 2026 • <span class="text-gradient">Лови момент на дороге!</span></p>
+    </footer>
+</body>
+</html>

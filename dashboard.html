@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Мои посты — RoadLens{% endblock %}
+{% block content %}
+
+<h2 style="margin:2rem 0 1rem;text-align:center;font-size:1.4rem" class="text-gradient">📋 Мои посты</h2>
+
+{% for post in posts %}
+<div class="card" id="post-{{ post.id }}" style="margin-bottom:1.5rem">
+    {% if post.image %}
+        <div class="post-image">
+            <img src="{{ post.image }}" alt="{{ post.title }}" loading="lazy"
+                 onerror="this.parentElement.innerHTML='<div class=\\'post-image-placeholder\\'>{{ post.category_info.icon }}</div>'">
+        </div>
+    {% else %}
+        <div class="post-image"><div class="post-image-placeholder">{{ post.category_info.icon }}</div></div>
+    {% endif %}
+
+    <span class="category-badge" data-cat="{{ post.category }}"
+          style="background:{{ post.category_info.color }}20;color:{{ post.category_info.color }}">
+        {{ post.category_info.icon }} {{ post.category_info.name }}
+    </span>
+
+    <h3 class="post-title">{{ post.title }}</h3>
+    <p class="post-content">{{ post.content }}</p>
+
+    <div class="meta" style="justify-content:space-between;align-items:center">
+        <span>📅 {{ post.created_at[:10] if post.created_at else "Н/Д" }}</span>
+        <div style="display:flex;gap:0.3rem">
+            <a href="/post/{{ post.id }}/edit" class="btn btn-sm btn-outline"
+               style="padding:0.3rem 0.6rem;font-size:0.8rem;text-decoration:none" title="Редактировать">✏️</a>
+            <form action="/post/{{ post.id }}/delete" method="post" style="display:inline"
+                  onsubmit="return confirm('🗑️ Удалить этот пост?')">
+                <button type="submit" class="btn btn-sm btn-danger"
+                        style="padding:0.3rem 0.6rem;font-size:0.8rem" title="Удалить">🗑️</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="comments-section">
+        <div class="comments-title">💬 Комментарии ({{ post.comments|length }})</div>
+        <div class="comment-list">
+            {% for comment in post.comments %}
+            <div class="comment-item">
+                <div class="comment-header">
+                    <span class="comment-author">{{ comment.author_name }}</span>
+                    <div style="display:flex;align-items:center;gap:0.5rem">
+                        <span class="comment-date">{{ comment.created_at[:16] if comment.created_at else "" }}</span>
+                        {% if user and (user.id == comment.user_id or user.id == post.owner_id) %}
+                        <form action="/comment/{{ comment.id }}/delete" method="post" style="display:inline"
+                              onsubmit="return confirm('Удалить комментарий?')">
+                            <button type="submit" class="comment-delete">✕</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="comment-content">{{ comment.content }}</div>
+            </div>
+            {% else %}
+            <div style="color:var(--muted);font-size:0.9rem;padding:0.5rem">Пока нет комментариев</div>
+            {% endfor %}
+        </div>
+        <form action="/post/{{ post.id }}/comment" method="post" class="comment-form">
+            <input type="text" name="content" class="form-control" placeholder="Напишите комментарий..." maxlength="500" required>
+            <button type="submit" class="btn">💬</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="text-center" style="color:var(--muted);padding:3rem 1rem">
+    <p style="font-size:1.2rem;margin-bottom:1rem">📭 У вас пока нет постов</p>
+    <a href="/" class="btn btn-outline">➕ Создать первый пост</a>
+</div>
+{% endfor %}
+
+{% endblock %}
